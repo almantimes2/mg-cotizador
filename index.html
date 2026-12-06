@@ -363,6 +363,21 @@ document.documentElement.dataset.theme=t;})();</script>
   #sheet .q-tot{margin-left:auto;width:280px;margin-top:12px}
   #sheet .q-tot .r{display:flex;justify-content:space-between;padding:5px 0;font-size:.92rem}
   #sheet .q-tot .r.g{border-top:2px solid var(--teal);margin-top:6px;padding-top:10px;font-size:1.2rem;font-weight:800;font-family:var(--display);color:var(--navy)}
+  #sheet.gar{font-size:12.5px;padding:30px 38px}
+  #sheet.gar .q-head{padding-bottom:12px;margin-bottom:14px}
+  #sheet .g-datos{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-bottom:14px}
+  #sheet .g-datos div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #e5eef0}
+  #sheet .g-datos b{color:var(--teal);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;min-width:142px;padding-top:2px}
+  #sheet .g-datos span{flex:1;min-height:1.2em}
+  #sheet .g-datos .full{grid-column:1/-1}
+  #sheet .g-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+  #sheet .g-sec h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin:0 0 4px}
+  #sheet .g-sec p{margin:0 0 4px;line-height:1.45;color:#25373f}
+  #sheet .g-sec ul{margin:0;padding-left:16px;line-height:1.45;color:#25373f}
+  #sheet .g-firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}
+  #sheet .g-firmas div{border-top:1.5px solid #0a1f2e;padding-top:6px;text-align:center;font-size:.85rem}
+  #sheet .g-firmas small{display:block;color:#5c6d73}
+  @media print{ #sheet.gar{padding:0} #sheet.gar .g-sec ul{line-height:1.35} }
   #sheet .q-notes{margin-top:26px;font-size:.88rem;color:#25373f;border-top:1px solid #e5eef0;padding-top:14px;line-height:1.6}
   #sheet .q-parties .box{color:#132631}
   #sheet .q-foot{margin-top:24px;text-align:center;font-size:.8rem;color:#3a4c54;background:var(--paper);padding:14px;border-radius:12px}
@@ -1018,9 +1033,10 @@ document.documentElement.dataset.theme=t;})();</script>
 <div id="printModal">
   <div class="modal-card">
     <div class="modal-bar">
-      <strong>Vista de la cotización</strong>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" style="background:rgba(37,211,102,.18);color:#4ade80;border:1px solid rgba(37,211,102,.5)" onclick="sendWhatsApp(currentPrintId)"><svg viewBox="0 0 24 24" width="16" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.6.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.6-1.6-.9-2.1-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2-.7 3.2.5 1.6 1.6 3 1.8 3.2.2.3 3 4.6 7.3 6.2 2.7 1 3.2.7 3.8.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2z"/></svg>WhatsApp (foto)</button>
+      <strong id="printTitle">Vista de la cotización</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="garQuote" style="display:none;width:auto;max-width:240px" onchange="renderGarantia()" aria-label="Trabajo para la garantía"></select>
+        <button id="printWA" class="btn btn-sm" style="background:rgba(37,211,102,.18);color:#4ade80;border:1px solid rgba(37,211,102,.5)" onclick="sendWhatsApp(currentPrintId)"><svg viewBox="0 0 24 24" width="16" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.6.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.6-1.6-.9-2.1-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2-.7 3.2.5 1.6 1.6 3 1.8 3.2.2.3 3 4.6 7.3 6.2 2.7 1 3.2.7 3.8.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2z"/></svg>WhatsApp (foto)</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
         <button class="btn btn-ghost btn-sm" onclick="closePrint()">Cerrar</button>
       </div>
@@ -1598,6 +1614,7 @@ let currentPrintId=null;
 function openPrint(id){
   const q=DB.quotes.find(x=>x.id===id); if(!q)return;
   currentPrintId=id;
+  modoImpresion('cotizacion');
   $('#sheet').innerHTML=sheetHTML(q);
   $('#printModal').classList.add('show');
 }
@@ -1632,6 +1649,137 @@ function sheetHTML(q){
   `;
 }
 function closePrint(){ $('#printModal').classList.remove('show'); }
+
+/* ---------- Hoja de garantía (desde la ficha del cliente) ----------
+   Toma los datos del cliente y de su trabajo (cotización) y arma la hoja
+   para imprimir o guardar en PDF. Lo que no está en la app (número de
+   serie, firmas) queda en blanco para llenarlo a mano. */
+let garCli=null;
+function modoImpresion(modo){
+  const gar = modo==='garantia';
+  $('#printTitle').textContent = gar ? 'Hoja de garantía' : 'Vista de la cotización';
+  $('#printWA').style.display = gar ? 'none' : '';
+  if(!gar){ $('#garQuote').style.display='none'; $('#sheet').classList.remove('gar'); }
+}
+function garTrabajos(c){
+  // primero lo instalado, luego lo vendido, luego lo demás; nunca lo cancelado
+  const peso={'Instalada':0,'Vendida':1,'Cotización':2};
+  return c.quotes.filter(q=>q.estado!=='Cancelada').sort((a,b)=>{
+    const pa=peso[a.estado]??3, pb=peso[b.estado]??3;
+    if(pa!==pb) return pa-pb;
+    return (b.fechaTrabajo||b.fecha||'').localeCompare(a.fechaTrabajo||a.fecha||'');
+  });
+}
+function abrirGarantia(key){
+  const c=carteraDatos().find(x=>x.key===key); if(!c) return;
+  garCli=c;
+  const lista=garTrabajos(c), sel=$('#garQuote');
+  sel.innerHTML = lista.map(q=>`<option value="${escAttr(q.id)}">${esc(q.folio)} · ${fmtFecha(q.fechaTrabajo||q.fecha)} · ${esc(q.estado)}</option>`).join('')
+    + `<option value="">Sin trabajo (llenar a mano)</option>`;
+  sel.style.display = lista.length>1 ? '' : 'none';
+  modoImpresion('garantia');
+  $('#sheet').classList.add('gar');
+  renderGarantia();
+  $('#printModal').classList.add('show');
+}
+function renderGarantia(){
+  if(!garCli) return;
+  const q=garCli.quotes.find(x=>x.id===$('#garQuote').value)||null;
+  $('#sheet').innerHTML=garantiaHTML(garCli,q);
+}
+function garantiaHTML(c,q){
+  const s=DB.settings, L='&nbsp;';
+  const eqs=(q&&q.equipos)||[];
+  const equipo = eqs.length ? eqs.map(e=>(e.cant>1?e.cant+' × ':'')+esc(e.nombre)).join('<br>') : L;
+  const tons=[...new Set(eqs.map(e=>{ const m=String(e.nombre).match(/(\d+(?:\.\d+)?)\s*Ton/i); return m?m[1]:null; }).filter(Boolean))];
+  const fecha = q ? (q.fechaTrabajo||q.fecha||'') : '';
+  const vence = fecha ? fmtFecha(sumarMeses(fecha,12)) : '___ / ___ / ______';
+  const conMat = q && (q.materiales||[]).length;
+  const tipo = !q ? 'Instalación básica / Instalación con material adicional'
+             : conMat ? 'Instalación con material adicional' : 'Instalación básica';
+  const tel = c.tel || (q&&q.cliente&&q.cliente.tel) || '';
+  const dir = c.dir || (q&&q.cliente&&q.cliente.dir) || '';
+  return `
+    <div class="q-head">
+      <div class="q-brand">
+        <div class="mk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+        <div><h1>Hoja de garantía</h1><p>${esc(s.empresa)} · ${esc(s.ciudad||'')}${s.tel?' · WhatsApp: '+esc(s.tel):''}${s.correo?' · '+esc(s.correo):''} · g2climas.com</p></div>
+      </div>
+      <div class="q-meta"><div class="folio">${q?'G-'+esc(q.folio):'G-______'}</div><div>Garantía de 1 año en la instalación</div></div>
+    </div>
+
+    <div class="g-datos">
+      <div><b>Cliente</b><span>${esc(c.nombre)}</span></div>
+      <div><b>Teléfono</b><span>${esc(tel)||L}</span></div>
+      <div class="full"><b>Domicilio</b><span>${esc(dir)||L}</span></div>
+      <div class="full"><b>Equipo</b><span>${equipo}</span></div>
+      <div><b>Capacidad</b><span>${tons.length?tons.join(', ')+' Ton':L}</span></div>
+      <div><b>No. de serie</b><span>${L}</span></div>
+      <div><b>Fecha de instalación</b><span>${fecha?fmtFecha(fecha):'___ / ___ / ______'}</span></div>
+      <div><b>Vigencia hasta</b><span><strong>${vence}</strong></span></div>
+      <div class="full"><b>Tipo de servicio</b><span>${tipo}</span></div>
+      ${q&&q.necesidad?`<div class="full"><b>Trabajo realizado</b><span>${esc(q.necesidad)}</span></div>`:''}
+      <div class="full"><b>Técnico</b><span>${L}</span></div>
+    </div>
+
+    <div class="g-cols">
+      <div class="g-sec">
+        <h4>Qué incluye la instalación básica</h4>
+        <p>Mano de obra usando solo el material que trae el kit del equipo.</p>
+        <ul>
+          <li>Montaje de evaporadora y condensadora.</li>
+          <li>Conexión de tubería, cable y drenaje del kit, hasta donde alcance.</li>
+          <li>Un barreno en muro para la tubería.</li>
+          <li>Vacío, prueba de fugas y prueba de funcionamiento.</li>
+        </ul>
+      </div>
+      <div class="g-sec">
+        <h4>Se cobra aparte</h4>
+        <ul>
+          <li>Preparación eléctrica: cable, pastilla, desconectador o línea dedicada.</li>
+          <li>Tubería, cable y drenaje extra cuando el del kit no alcanza.</li>
+          <li>Base o soporte para la condensadora y canaleta.</li>
+          <li>Barrenos extra, subir equipo a azotea o retirar un equipo anterior.</li>
+          <li>Refrigerante extra por tubería más larga que la carga de fábrica.</li>
+        </ul>
+      </div>
+      <div class="g-sec">
+        <h4>Qué cubre la garantía (1 año)</h4>
+        <ul>
+          <li>Fugas de gas en nuestras conexiones, con la recarga del gas perdido.</li>
+          <li>Goteo de agua por drenaje o nivelación.</li>
+          <li>Equipo flojo, desnivelado o con ruidos por la instalación.</li>
+          <li>Conexiones eléctricas entre las unidades.</li>
+          <li>Preparación eléctrica y material que haya instalado ${esc(s.empresa)}.</li>
+        </ul>
+        <p style="margin-top:4px">Las fallas de fábrica las cubre la marca; te ayudamos con el trámite.</p>
+      </div>
+      <div class="g-sec">
+        <h4>Qué no cubre</h4>
+        <ul>
+          <li>Equipo movido, abierto o reparado por otra persona (cancela la garantía).</li>
+          <li>Variaciones de voltaje, apagones o instalación eléctrica que no hicimos.</li>
+          <li>Golpes, mal uso, robo, inundación, incendio o fenómenos naturales.</li>
+          <li>Falta de mantenimiento: filtros tapados, serpentín sucio, drenaje obstruido.</li>
+          <li>Daños por plagas o animales.</li>
+        </ul>
+      </div>
+      <div class="g-sec">
+        <h4>Cómo hacerla válida</h4>
+        <p>Escríbenos por WhatsApp al ${esc(s.tel||'')} con este folio, tu nombre, la falla y una foto o video. Agendamos la revisión en 1 a 3 días hábiles. Si no está cubierta, te cotizamos antes de hacer cualquier trabajo.</p>
+      </div>
+      <div class="g-sec">
+        <h4>Cuidados</h4>
+        <p>Lava los filtros cada 2 a 4 semanas en temporada de calor y agenda mantenimiento cada 6 a 12 meses. Deja 30 cm libres alrededor de la condensadora y usa el equipo entre 24 y 26 °C.</p>
+      </div>
+    </div>
+
+    <div class="g-firmas">
+      <div>${esc(c.nombre)}<small>Firma del cliente</small></div>
+      <div>${esc(s.empresa)}<small>Firma del técnico</small></div>
+    </div>
+  `;
+}
 $('#printModal').addEventListener('click',e=>{ if(e.target.id==='printModal') closePrint(); });
 
 /* ---------- Enviar cotización como FOTO por WhatsApp ----------
@@ -2407,6 +2555,7 @@ function renderClientes(){
       <div><h2>${esc(c.nombre)}</h2><div class="sub" style="margin-bottom:0">${contacto}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-primary btn-sm" onclick="abrirTrabajo('${escAttr(c.key)}')">+ Registrar compra o instalación</button>
+        <button class="btn btn-ghost btn-sm" onclick="abrirGarantia('${escAttr(c.key)}')">🛡️ Hoja de garantía</button>
         <button class="btn btn-ghost btn-sm" onclick="cliEditar('${escAttr(c.key)}')">Editar datos</button>
         ${c.quotes.length ? '' : `<button class="btn btn-ghost btn-sm" onclick="cliEliminar('${escAttr(c.key)}')">Eliminar</button>`}
         <button class="btn btn-ghost btn-sm" onclick="cliSel=null;renderClientes()">Cerrar</button>
